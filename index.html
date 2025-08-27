@@ -5,24 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 <title>Hubbly — Casa • Città • Locale</title>
 <style>
-  html,body{margin:0;height:100%;background:#070c14;color:#e8eef8;font-family:ui-sans-serif,system-ui}
-  canvas{display:block;width:100vw;height:100vh;touch-action:none;background:linear-gradient(#0a1220,#09111d)}
+  :root{
+    --bg:#071221;
+    --ink:#e8eef8;
+    --panel:rgba(10,16,28,.82);
+    --panelBorder:rgba(255,255,255,.12);
+    --good:#22c55e;
+    --brand:#2563eb;
+  }
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,Segoe UI,Roboto,Helvetica,Arial}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none;background:linear-gradient(180deg,#091527,#0a1524)}
   #ui{position:fixed;inset:0;pointer-events:none}
-  .hud{position:absolute;top:12px;left:12px;background:rgba(8,12,20,.75);backdrop-filter:blur(4px);
+  .hud{position:absolute;top:12px;left:12px;background:rgba(8,12,20,.85);backdrop-filter:blur(4px);
        border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:8px 12px;pointer-events:auto;box-shadow:0 12px 30px rgba(0,0,0,.25)}
-  .hud h1,.pill{display:none}
-  .hint{font-size:13px;opacity:.95;letter-spacing:.2px}
+  .hud h1{display:none}
+  .hint{font-size:13px;opacity:.95;letter-spacing:.2px;white-space:nowrap}
   .dialogue{position:absolute;left:50%;transform:translateX(-50%);bottom:90px;width:min(92vw,760px);
-    background:rgba(14,21,33,.92);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.55;display:none;pointer-events:auto}
-  .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;background:#0f172a;border:1px solid rgba(255,255,255,.12);padding:10px 14px;border-radius:10px;font-size:12px;display:none}
-
-  /* Mobile */
-  .joystick{position:absolute;left:16px;bottom:16px;width:140px;height:140px;border-radius:50%;
-    background:radial-gradient(80px 80px at 50% 50%, rgba(255,255,255,.07), rgba(255,255,255,.02));
-    border:1px solid rgba(255,255,255,.08);pointer-events:auto;display:none}
-  .joy-knob{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);
-    border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25)}
-  .btn-talk{position:absolute;right:16px;bottom:16px;width:92px;height:92px;border-radius:18px;background:#2563eb;border:1px solid #1d4ed8;color:#e5e7eb;font:600 14px ui-sans-serif;display:none;align-items:center;justify-content:center;pointer-events:auto;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+    background:var(--panel);border:1px solid var(--panelBorder);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.55;display:none;pointer-events:auto}
+  .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;background:#0f172a;border:1px solid rgba(255,255,255,.12);
+    padding:10px 14px;border-radius:10px;font-size:12px;display:none}
 
   /* Modals */
   .modal{position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;pointer-events:auto}
@@ -30,11 +31,14 @@
   .card h3{margin:0 0 10px;font-size:18px}
   .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
   .keypad button{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#111a27;color:#e5e7eb;font-weight:600}
-  .codebox{display:flex;gap:6px}
+  .codebox{display:flex;gap:6px;margin:6px 0 10px}
   .digit{width:46px;height:46px;border-radius:10px;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font:600 18px ui-sans-serif;background:#0b1220}
   .actions{display:flex;gap:8px;margin-top:10px}
   .btn{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#111a27;color:#e5e7eb;font-weight:600}
-  .btn.primary{background:#2563eb;border-color:#1d4ed8}
+  .btn.primary{background:var(--brand);border-color:#1d4ed8}
+  .center{display:flex;align-items:center;gap:12px}
+  .pillLink{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:999px;background:#10243a;border:1px solid rgba(255,255,255,.12);text-decoration:none;color:#dbeafe;font-weight:700}
+  .pillLink:hover{background:#0b1c2f}
 </style>
 </head>
 <body>
@@ -42,20 +46,11 @@
 
   <div id="ui">
     <div class="hud">
-      <h1><b>Hubbly</b> • Casa → Città → Locale</h1>
-      <div>
-        <span class="pill">Scene: <b id="scene">Casa</b></span>
-        <span class="pill">Indizi città: <b id="cluesCity">0</b>/3</span>
-        <span class="pill">Indizi segreti: <b id="cluesSecret">0</b>/3</span>
-      </div>
-      <div class="hint">WASD/Frecce per muoverti • <b>Spazio</b> per parlare • <b>Apri la porta segreta</b> nel Locale.</div>
+      <div class="hint">Clic/Tap per muoverti • Doppio clic/tap per parlare • WASD/⬆⬇⬅➡ ok • Apri la porta segreta nel Locale</div>
     </div>
 
     <div class="dialogue" id="dialogue"></div>
     <div class="toast" id="toast"></div>
-
-    <div class="joystick" id="joystick"><div class="joy-knob" id="joyKnob"></div></div>
-    <div class="btn-talk" id="btnTalk">Parla</div>
 
     <!-- Keypad codice -->
     <div id="codeModal" class="modal">
@@ -76,16 +71,16 @@
     <!-- Messaggio finale con link -->
     <div id="voucherModal" class="modal">
       <div class="card">
-        <h3>🎉 Congratulazioni e benvenuto in HUBBLY!!</h3>
-        <p style="margin:6px 0 12px 0; opacity:.9">
-          Iscriviti al seguente link per restare connesso con i prossimi eventi:
+        <h3>🎉 Complimenti e benvenuto in HUBBLY!</h3>
+        <p style="margin:6px 0 12px 0; opacity:.95">
+          Unisciti alla community per restare connesso con i prossimi eventi:
         </p>
-        <p style="word-break:break-all">
-          <a href="https://docs.google.com/forms/d/1e1tm30JUrjnN9pT0fJLj6-9EswqxHvJ3UVZWQC8b5-A" target="_blank" rel="noopener">
-            https://docs.google.com/forms/d/1e1tm30JUrjnN9pT0fJLj6-9EswqxHvJ3UVZWQC8b5-A
+        <p class="center">
+          <a class="pillLink" href="https://docs.google.com/forms/d/1e1tm30JUrjnN9pT0fJLj6-9EswqxHvJ3UVZWQC8b5-A" target="_blank" rel="noopener">
+            <span style="font-size:20px">🤝</span> Iscriviti ora
           </a>
         </p>
-        <div class="actions">
+        <div class="actions" style="justify-content:end">
           <button id="btnCloseVoucher" class="btn">Chiudi</button>
         </div>
       </div>
@@ -112,8 +107,7 @@ function startGame($){
   addEventListener('resize',()=>{ W=canvas.width=innerWidth; H=canvas.height=innerHeight; buildHouse(true); });
 
   const HUD={
-    scene:$('scene'), cluesCity:$('cluesCity'), cluesSecret:$('cluesSecret'),
-    dialogue:$('dialogue'), toast:$('toast'), joystick:$('joystick'), joyKnob:$('joyKnob'), btnTalk:$('btnTalk'),
+    dialogue:$('dialogue'), toast:$('toast'),
     codeModal:$('codeModal'), codeBox:$('codeBox'), keypad:$('keypad'),
     btnClear:$('btnClear'), btnClose:$('btnClose'), btnSubmit:$('btnSubmit'),
     voucherModal:$('voucherModal'), btnCloseVoucher:$('btnCloseVoucher')
@@ -128,50 +122,55 @@ function startGame($){
 
   /* ===== Input ===== */
   const keys=new Set(); let firstInteracted=false;
-  function onFirst(){ if(firstInteracted) return; firstInteracted=true; startHouseMusic(); say('Ci vorrebbe una bella serata!! Andiamo in città…'); }
-  addEventListener('keydown',e=>{ if(/^(Arrow|[WASDwasd])/.test(e.key)||e.key===' '){ e.preventDefault(); } keys.add(e.key); if(!firstInteracted) onFirst(); if(e.key===' ') interact(); });
+  function onFirst(){ if(firstInteracted) return; firstInteracted=true; startMusic('house'); say('Ci vorrebbe una bella serata! Andiamo in città…'); }
+  addEventListener('keydown',e=>{ if(/^(Arrow|[WASDwasd])/.test(e.key)){ e.preventDefault(); } keys.add(e.key); if(!firstInteracted) onFirst(); });
   addEventListener('keyup',e=>keys.delete(e.key));
-  addEventListener('pointerdown',onFirst,{once:true});
-  addEventListener('touchstart',onFirst,{once:true});
-  const joy={active:false,cx:70,cy:70,dx:0,dy:0};
-  const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
-  if(isTouch){ HUD.joystick.style.display='block'; HUD.btnTalk.style.display='flex'; }
-  const evOpts={passive:false};
-  function moveJoy(e){ if(e.touches&&e.touches[0]) e=e.touches[0]; const r=HUD.joystick.getBoundingClientRect(); const dx=(e.clientX-r.left)-joy.cx, dy=(e.clientY-r.top)-joy.cy; const d=Math.hypot(dx,dy), R=50, k=d>R?R/d:1; HUD.joyKnob.style.left=(joy.cx+dx*k)+'px'; HUD.joyKnob.style.top=(joy.cy+dy*k)+'px'; joy.dx=dx/R; joy.dy=dy/R; }
-  function joyStart(e){ joy.active=true; moveJoy(e); e.preventDefault?.(); }
-  function joyMove(e){ if(!joy.active) return; moveJoy(e); e.preventDefault?.(); }
-  function joyEnd(){ joy.active=false; joy.dx=joy.dy=0; HUD.joyKnob.style.left='50%'; HUD.joyKnob.style.top='50%'; }
-  if(window.PointerEvent){ HUD.joystick.addEventListener('pointerdown',joyStart,evOpts); HUD.joystick.addEventListener('pointermove',joyMove,evOpts); HUD.joystick.addEventListener('pointerup',joyEnd,evOpts); HUD.joystick.addEventListener('pointercancel',joyEnd,evOpts); }
-  else { HUD.joystick.addEventListener('touchstart',joyStart,evOpts); HUD.joystick.addEventListener('touchmove',joyMove,evOpts); HUD.joystick.addEventListener('touchend',joyEnd,evOpts); HUD.joystick.addEventListener('touchcancel',joyEnd,evOpts); }
-  HUD.btnTalk.addEventListener('click',()=> interact());
 
-  /* ===== Audio minimal ===== */
-  const AC=window.AudioContext||window.webkitAudioContext; const audio={ctx:null};
+  // click/touch movement + double tap talk
+  let lastTap={t:0,x:0,y:0};
+  canvas.addEventListener('pointerdown',e=>{
+    if(!firstInteracted) onFirst();
+    const x=e.clientX, y=e.clientY; const t=performance.now();
+    const dt=t-lastTap.t, d=Math.hypot(x-lastTap.x,y-lastTap.y);
+    if(dt<280 && d<30){ // double tap => interact
+      interact();
+    } else {
+      setDestination(x,y);
+    }
+    lastTap={t,x,y};
+  }, {passive:true});
+
+  /* ===== Audio (allegro) ===== */
+  const AC=window.AudioContext||window.webkitAudioContext; const audio={ctx:null, loop:null, mode:'house'};
   function ensureCtx(){ if(!AC) return null; if(!audio.ctx) audio.ctx=new AC(); if(audio.ctx.state==='suspended') audio.ctx.resume(); return audio.ctx; }
-  let houseTimer=null; function startHouseMusic(){ const ctx=ensureCtx(); if(!ctx||houseTimer) return; const master=ctx.createGain(); master.gain.value=0.08; master.connect(ctx.destination);
-    const notes=[220,247,196,233]; function pad(f,d){ const o=ctx.createOscillator(), g=ctx.createGain(), lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900; o.type='sine'; o.frequency.value=f; o.connect(g); g.connect(lp); lp.connect(master); const t=ctx.currentTime; g.gain.value=0.0001; g.gain.linearRampToValueAtTime(0.12,t+0.4); g.gain.linearRampToValueAtTime(0.0001,t+d); o.start(t); o.stop(t+d+0.05); }
-    function tick(){ const d=3.5; const n=notes[Math.floor(Math.random()*notes.length)]; pad(n,d); pad(n*1.5,d); } tick(); houseTimer=setInterval(tick,1800);
+  function startMusic(mode){
+    const ctx=ensureCtx(); if(!ctx) return; stopMusic(); audio.mode=mode;
+    const main=ctx.createGain(); main.gain.value=0.11; main.connect(ctx.destination);
+    function kick(t){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(120,t); o.frequency.exponentialRampToValueAtTime(50,t+0.15); g.gain.setValueAtTime(0.001,t); g.gain.exponentialRampToValueAtTime(0.6,t+0.02); g.gain.exponentialRampToValueAtTime(0.001,t+0.18); o.connect(g); g.connect(main); o.start(t); o.stop(t+0.19); }
+    function hat(t){ const b=ctx.createBuffer(1,4410,44100),d=b.getChannelData(0); for(let i=0;i<d.length;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2); } const s=ctx.createBufferSource(); s.buffer=b; const g=ctx.createGain(); g.gain.value=0.12; s.connect(g); g.connect(main); s.start(t); }
+    function chord(t,f){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(0.001,t); g.gain.linearRampToValueAtTime(0.18,t+0.05); g.gain.linearRampToValueAtTime(0.001,t+0.6); o.connect(g); g.connect(main); o.start(t); o.stop(t+0.6); }
+    const tempo=112, period=60/tempo;
+    audio.loop=setInterval(()=>{
+      const t=ctx.currentTime+0.05;
+      kick(t); hat(t+period*0.5); hat(t+period); kick(t+period);
+      const base = (audio.mode==='house')? [262,330,392] : [294,370,440];
+      chord(t,base[0]); chord(t+period,base[1]); chord(t+period*2,base[2]);
+    }, (60/tempo)*1000*2);
   }
-  function stopHouseMusic(){ if(houseTimer){ clearInterval(houseTimer); houseTimer=null; } }
-  let danceLoop=null; function startDance(){ const ctx=ensureCtx(); if(!ctx||danceLoop) return; const main=ctx.createGain(); main.gain.value=0.12; main.connect(ctx.destination); const tempo=112; const period=(60/tempo)*1000;
-    danceLoop=setInterval(()=>{ const t=ctx.currentTime+0.04; let o=ctx.createOscillator(), g=ctx.createGain(); o.connect(g); g.connect(main); o.type='sine'; o.frequency.setValueAtTime(92,t); g.gain.setValueAtTime(0.001,t); g.gain.exponentialRampToValueAtTime(0.35,t+0.01); g.gain.exponentialRampToValueAtTime(0.001,t+0.28); o.start(t); o.stop(t+0.3);
-      let n=ctx.createOscillator(), gn=ctx.createGain(); n.type='triangle'; n.frequency.setValueAtTime(5800,t+0.3); gn.gain.setValueAtTime(0.0001,t+0.3); gn.gain.exponentialRampToValueAtTime(0.06,t+0.32); gn.gain.exponentialRampToValueAtTime(0.0001,t+0.36); n.connect(gn); gn.connect(main); n.start(t+0.3); n.stop(t+0.37); }, period);
-  }
-  function stopDance(){ if(danceLoop){ clearInterval(danceLoop); danceLoop=null; } }
+  function stopMusic(){ if(audio.loop){ clearInterval(audio.loop); audio.loop=null; } }
 
   /* ===== Stato ===== */
   const state={
     scene:'house', cam:{x:0,y:0},
-    player:{x:0,y:0,w:18,h:26,speed:240,walk:0,flip:false,skin:'#f2c7a5',top:'#ff9352',bottom:'#3b82f6',hair:'#1f2937'},
+    player:{x:0,y:0,w:18,h:26,speed:240,walk:0,flip:false,skin:'#f2c7a5',top:'#ff9352',bottom:'#3b82f6',hair:'#1f2937', dest:null},
     cluesCity:0, cluesSecret:0,
-    house:{ bounds:null, rooms:[], exit:null, interact:[], decor:[], cat:null, dog:null },
+    house:{ bounds:null, rooms:[], exit:null, interact:[], decor:[] },
     city:{ w:2600, h:1900, roads:[], sidewalks:[], parks:[], trees:[], benches:[], lamps:[], buildings:[], npcs:[], hubbly:null },
-    hubbly:{ bounds:null, walls:[], garden:null, pool:null, bar:null, dancefloor:null, dj:null, entrance:null, npcs:[], crowd:[], interact:[], graceUntil:0,
-             door:{x:1060,y:540,w:42,h:120,locked:true},
+    hubbly:{ bounds:null, walls:[], garden:null, pool:null, bar:null, dancefloor:null, entrance:null, npcs:[], crowd:[], interact:[], graceUntil:0,
+             door:{x:0,y:0,w:40,h:110,locked:true},
              doorPassage:null,
-             secret:{opened:false, room:null, chest:null, chestOpen:0},
-             clueFlags:{bar:false,dj:false,lounge:false},
-             neonPhase:0, lightPhase:0, waterT:0 }
+             secret:{opened:false, room:null, chest:null},
+             clueFlags:{bar:false,dj:false,lounge:false} }
   };
 
   /* ===== Helpers grafici ===== */
@@ -216,8 +215,8 @@ function startGame($){
   // Outfit random
   function randItem(a){ return a[(Math.random()*a.length)|0]; }
   function makeOutfit(){
-    const shirts=['#f97316','#22c55e','#06b6d4','#a78bfa','#ef4444','#f59e0b','#3b82f6','#eab308'];
-    const pants=['#0ea5e9','#6366f1','#64748b','#14b8a6','#334155','#ef4444'];
+    const shirts=['#f97316','#22c55e','#06b6d4','#a78bfa','#ef4444','#f59e0b','#3b82f6','#eab308','#10b981'];
+    const pants=['#0ea5e9','#6366f1','#64748b','#14b8a6','#334155','#ef4444','#16a34a'];
     const hairs=['#111827','#1f2937','#0b1020','#6b7280'];
     const skins=['#f2c7a5','#f5d0a4','#eab08d','#c68d6d','#8b6a55'];
     return {shirt:randItem(shirts), pants:randItem(pants), hair:randItem(hairs), skin:randItem(skins)};
@@ -225,9 +224,9 @@ function startGame($){
 
   /* ===== Casa ===== */
   function buildHouse(keep=false){
-    const marginX=Math.max(36,W*0.07), marginY=Math.max(36,H*0.09), totalW=Math.max(560,W*0.84), totalH=Math.max(400,H*0.76);
+    const marginX=Math.max(36,W*0.07), marginY=Math.max(36,H*0.09), totalW=Math.max(560,W*0.84), totalH=Math.max(420,H*0.76);
     state.house.bounds={x:marginX,y:marginY,w:totalW,h:totalH}; const b=state.house.bounds;
-    const rCamera={name:'Camera',x:b.x,y:b.y,w:b.w*0.30,h:b.h*0.34,color:'#2a3550'};
+    const rCamera={name:'Camera',x:b.x,y:b.y,w:b.w*0.30,h:b.h*0.34,color:'#283652'};
     const rCucina={name:'Cucina',x:b.x+b.w*0.32,y:b.y,w:b.w*0.28,h:b.h*0.34,color:'#233049'};
     const rStudio={name:'Studio',x:b.x+b.w*0.62,y:b.y,w:b.w*0.38,h:b.h*0.34,color:'#243043'};
     const rBagno={name:'Bagno',x:b.x,y:b.y+b.h*0.36,w:b.w*0.22,h:b.h*0.22,color:'#1f3a53'};
@@ -256,8 +255,6 @@ function startGame($){
       {type:'toilet',x:rBagno.x+20,y:rBagno.y+50,w:40,h:28},
       {type:'sink',x:rBagno.x+70,y:rBagno.y+26,w:40,h:16}
     ];
-    if(!state.house.cat){ state.house.cat={x:rSalotto.x+120,y:rSalotto.y+130,dx:0,dy:0,timer:0,outfit:makeOutfit()}; }
-    if(!state.house.dog){ state.house.dog={x:rSalotto.x+230,y:rSalotto.y+170,dx:0,dy:0,timer:0,follow:false,outfit:makeOutfit()}; }
 
     if(!keep){ state.player.x=rCamera.x+rCamera.w*0.5; state.player.y=rCamera.y+rCamera.h*0.55; }
   }
@@ -276,7 +273,7 @@ function startGame($){
     for(let i=0;i<28;i++) C.trees.push({x:1700+Math.random()*300,y:380+Math.random()*220});
     C.benches.push({x:500,y:430},{x:520,y:560},{x:1080,y:320},{x:1220,y:320},{x:1260,y:980},{x:1760,y:420},{x:1780,y:560});
     for(let i=0;i<8;i++) C.lamps.push({x:1180+i*32,y:920}); for(let i=0;i<10;i++) C.lamps.push({x:220+i*40,y:250}); for(let i=0;i<8;i++) C.lamps.push({x:1680+i*28,y:360});
-    const lines=['Serata grossa stasera…','Musica verso NORD!','Luci viola nei giardini…','Cerca l’insegna HUBBLY','Dicono ci sia una piscina'];
+    const lines=['Serata grossa stasera…','Musica verso NORD!','Luci colorate nei giardini…','Cerca l’insegna HUBBLY','Dicono ci sia una piscina'];
     const npcSpots=[{x:520,y:420},{x:680,y:520},{x:1100,y:300},{x:1180,y:1000},{x:1360,y:980},{x:1600,y:1160},{x:1840,y:1500},{x:1000,y:1400},{x:1750,y:520}];
     for(let i=0;i<npcSpots.length;i++){
       const outfit=makeOutfit();
@@ -285,45 +282,42 @@ function startGame($){
   }
   buildCity();
 
-  /* ===== Hubbly ===== */
+  /* ===== Hubbly (locale pulito / no strisce) ===== */
   function buildHubbly(){
     const H=state.hubbly; H.bounds={x:0,y:0,w:1800,h:1200};
-    H.garden={x:80,y:80,w:760,h:960}; H.pool={x:H.garden.x+160,y:H.garden.y+260,w:360,h:200};
-    H.bar={x:980,y:240,w:640,h:240}; H.dancefloor={x:980,y:560,w:640,h:420}; H.dj={x:H.dancefloor.x+H.dancefloor.w-180,y:H.dancefloor.y+40,w:140,h:70};
-    H.entrance={x:820,y:520,w:140,h:120};
 
-    H.walls=[{x:0,y:0,w:H.bounds.w,h:40},{x:0,y:H.bounds.h-40,w:H.bounds.w,h:40},{x:0,y:0,w:40,h:H.bounds.h},{x:H.bounds.w-40,y:0,w:40,h:H.bounds.h}];
-    const sepX=860, sepW=40, sepY=200, sepH=900; const gapTop=H.entrance.y-8, gapBot=H.entrance.y+H.entrance.h+8;
-    H.walls.push({x:sepX,y:sepY,w:sepW,h:Math.max(0,gapTop-sepY)}); const belowH=(sepY+sepH)-gapBot; if(belowH>0) H.walls.push({x:sepX,y:gapBot,w:sepW,h:belowH});
+    // layout
+    H.garden={x:80,y:80,w:760,h:960};               // esterno
+    H.pool={x:H.garden.x+150,y:H.garden.y+250,w:380,h:220};
+    H.bar={x:980,y:240,w:640,h:240};                // interno
+    H.dancefloor={x:980,y:540,w:640,h:420};
+    H.entrance={x:860,y:520,w:40,h:120};            // passaggio centro
+    // porta segreta su PARETE DESTRA
+    H.door={x:H.bounds.w-80,y:520,w:40,h:110,locked:true};
+    H.doorPassage={x:H.door.x-10,y:H.door.y-8,w:H.door.w+20,h:H.door.h+16};
 
-    H.interact=[
-      {x:H.garden.x+60,y:H.garden.y+60,w:140,h:50,msg:'Tavolo esterno: vista piscina.'},
-      {x:H.garden.x+520,y:H.garden.y+120,w:160,h:50,msg:'Lounge all’aperto: chill vibes.'},
-      {x:H.garden.x+80,y:H.pool.y+H.pool.h+24,w:140,h:44,msg:'Lettini prendisole 🏖️'}
-    ];
-    // NPC chiave
+    // muri (contorno + separatore)
+    H.walls=[{x:0,y:0,w:H.bounds.w,h:40},{x:0,y:H.bounds.h-40,w:H.bounds.w,h:40},{x:0,y:0,w:40,h:H.bounds.h},{x:H.bounds.w-40,y:0,w:40,h:H.bounds.h},
+             {x:900,y:200,w:40,h:900}]; // muro separatore
+
+    // interazioni e NPC
+    H.interact=[{x:H.garden.x+60,y:H.garden.y+60,w:160,h:50,msg:'Tavolo esterno: vista piscina.'},
+                {x:H.garden.x+520,y:H.garden.y+120,w:160,h:50,msg:'Lounge all’aperto: relax.'}];
     H.npcs=[
       {x:H.bar.x+120,y:H.bar.y+92,r:14,text:'Barman: "Il codice inizia con 19."', clue:'bar', outfit:makeOutfit()},
       {x:H.dancefloor.x+220,y:H.dancefloor.y+260,r:14,text:'DJ: "La terza cifra è 8."', clue:'dj', outfit:makeOutfit()},
-      {x:H.garden.x+260,y:H.garden.y+420,r:14,text:'Hostess: "L’ultima è 7."', clue:'lounge', outfit:makeOutfit()}
+      {x:H.garden.x+320,y:H.garden.y+420,r:14,text:'Hostess: "L’ultima è 7."', clue:'lounge', outfit:makeOutfit()}
     ];
-    // Crowd extra
-    const lines=['Bella serata!','Che bomba!','Drink top 🔥','Milano vibes','Acqua freschissima!','Serata clamorosa!','Andiamo a ballare?','Cheers! 🥂'];
-    H.crowd=[];
-    function pushCrowd(x1,y1,x2,y2,n){
-      for(let i=0;i<n;i++){
-        H.crowd.push({x:x1+Math.random()*(x2-x1), y:y1+Math.random()*(y2-y1), msg:lines[(Math.random()*lines.length)|0], outfit:makeOutfit(), phase:Math.random()*Math.PI*2, flip:Math.random()<.5});
-      }
-    }
-    pushCrowd(H.dancefloor.x+60,H.dancefloor.y+70,H.dancefloor.x+H.dancefloor.w-200,H.dancefloor.y+H.dancefloor.h-60,22);
-    pushCrowd(H.bar.x+60,H.bar.y+70,H.bar.x+H.bar.w-60,H.bar.y+H.bar.h-30,14);
-    pushCrowd(H.pool.x-30,H.pool.y-20,H.pool.x+H.pool.w+30,H.pool.y+H.pool.h+10,12);
+    const lines=['Bella serata!','Che bomba!','Drink top 🔥','Che musica!','Piscina stupenda!','Serata clamorosa!','Andiamo a ballare?','Cheers! 🥂'];
+    H.crowd=[]; // poche persone per aria pulita
+    function pushCrowd(x1,y1,x2,y2,n){ for(let i=0;i<n;i++){ H.crowd.push({x:x1+Math.random()*(x2-x1), y:y1+Math.random()*(y2-y1), msg:lines[(Math.random()*lines.length)|0], outfit:makeOutfit(), phase:Math.random()*Math.PI*2, flip:Math.random()<.5}); } }
+    pushCrowd(H.dancefloor.x+80,H.dancefloor.y+80,H.dancefloor.x+H.dancefloor.w-120,H.dancefloor.y+H.dancefloor.h-80,14);
+    pushCrowd(H.bar.x+60,H.bar.y+70,H.bar.x+H.bar.w-60,H.bar.y+H.bar.h-30,8);
+    pushCrowd(H.pool.x-30,H.pool.y-10,H.pool.x+H.pool.w+30,H.pool.y+H.pool.h+10,8);
 
-    H.door={x:1060,y:540,w:42,h:120,locked:true};
-    H.doorPassage={x:H.door.x-10,y:H.door.y-6,w:H.door.w+20,h:H.door.h+12};
-    H.secret.opened=false; H.secret.room={x:1200,y:160,w:420,h:300};
+    // stanza segreta
+    H.secret.opened=false; H.secret.room={x:H.bounds.w-420,y:140,w:300,h:280};
     H.secret.chest={x:H.secret.room.x+H.secret.room.w/2-30,y:H.secret.room.y+H.secret.room.h/2-20,w:60,h:40,opened:false};
-    H.secret.chestOpen=0;
   }
   buildHubbly();
 
@@ -333,9 +327,9 @@ function startGame($){
   function isBlockedCity(x,y){ for(const b of state.city.buildings){ if(x>b.x && x<b.x+b.w && y>b.y && y<b.y+b.h) return true; } return false; }
   function findSafeCitySpawn(px,py){ if(!isBlockedCity(px,py)) return {x:px,y:py}; const dirs=[[1,0],[0,1],[-1,0],[0,-1]]; let step=12,len=12,x=px,y=py,d=0,c=0; for(let i=0;i<2000;i++){ x+=dirs[d][0]*step; y+=dirs[d][1]*step; c+=step; if(!isBlockedCity(x,y)) return {x,y}; if(c>=len){ c=0; d=(d+1)%4; if(d%2===0) len+=step; } } return {x:300,y:300}; }
 
-  function gotoCity(){ state.scene='city'; toast('Benvenuto in città! Trova 3 indizi.'); const s=findSafeCitySpawn(360,300); state.player.x=s.x; state.player.y=s.y; centerCamCity(); stopDance(); startHouseMusic(); }
-  function gotoHubbly(){ state.scene='hubbly'; const H=state.hubbly; state.player.x=H.entrance.x+H.entrance.w/2; state.player.y=H.entrance.y+H.entrance.h/2+6; H.graceUntil=performance.now()+2500; centerCamVenue(); toast('Sei dentro Hubbly ✨'); stopHouseMusic(); startDance(); }
-  function backToCityFromHubbly(){ state.scene='city'; toast('Sei uscito da Hubbly'); if(state.city.hubbly){ const m=state.city.hubbly; const s=findSafeCitySpawn(m.x+m.w/2, m.y+m.h+40); state.player.x=s.x; state.player.y=s.y; } centerCamCity(); stopDance(); startHouseMusic(); }
+  function gotoCity(){ state.scene='city'; toast('Benvenuto in città! Trova 3 indizi.'); const s=findSafeCitySpawn(360,300); state.player.x=s.x; state.player.y=s.y; centerCamCity(); startMusic('house'); }
+  function gotoHubbly(){ state.scene='hubbly'; const H=state.hubbly; state.player.x=H.entrance.x+H.entrance.w/2; state.player.y=H.entrance.y+H.entrance.h/2; H.graceUntil=performance.now()+2000; centerCamVenue(); toast('Sei dentro Hubbly ✨'); startMusic('club'); }
+  function backToCityFromHubbly(){ state.scene='city'; toast('Sei uscito da Hubbly'); if(state.city.hubbly){ const m=state.city.hubbly; const s=findSafeCitySpawn(m.x+m.w/2, m.y+m.h+40); state.player.x=s.x; state.player.y=s.y; } centerCamCity(); startMusic('house'); }
 
   /* ===== Keypad ===== */
   const CODE="1987"; let typed="";
@@ -402,6 +396,13 @@ function startGame($){
   }
   function openSecretRoom(){ const H=state.hubbly; H.secret.opened=true; H.door.locked=false; }
 
+  /* ===== Destinazione per tap/click ===== */
+  function setDestination(sx,sy){
+    // da screen a world
+    let wx=sx+state.cam.x, wy=sy+state.cam.y;
+    state.player.dest={x:wx,y:wy};
+  }
+
   /* ===== Update ===== */
   function update(dt){
     const p=state.player; let dx=0,dy=0;
@@ -409,7 +410,15 @@ function startGame($){
     if(keys.has('ArrowRight')||keys.has('d')||keys.has('D')) dx+=1, p.flip=false;
     if(keys.has('ArrowUp')||keys.has('w')||keys.has('W')) dy-=1;
     if(keys.has('ArrowDown')||keys.has('s')||keys.has('S')) dy+=1;
-    dx+=joy.dx; dy+=joy.dy; const m=Math.hypot(dx,dy)||1; dx/=m; dy/=m;
+
+    // mouse/touch destination
+    if(p.dest && !(dx||dy)){
+      const ang=Math.atan2(p.dest.y-p.y, p.dest.x-p.x);
+      const vel=p.speed*dt;
+      const dist=Math.hypot(p.dest.x-p.x, p.dest.y-p.y);
+      if(dist<vel*1.2){ p.dest=null; } else { dx=Math.cos(ang); dy=Math.sin(ang); p.flip = dx<0; }
+    }
+    const m=Math.hypot(dx,dy)||1; dx/=m; dy/=m;
     let nx=p.x + dx*p.speed*dt; let ny=p.y + dy*p.speed*dt;
 
     if(state.scene==='house'){
@@ -420,8 +429,8 @@ function startGame($){
       for(const n of state.city.npcs){ n.walkTimer-=dt; if(n.walkTimer<=0){ n.walkTimer=0.8+Math.random()*1.2; const ang=Math.random()*Math.PI*2; n.dx=Math.cos(ang)*0.7; n.dy=Math.sin(ang)*0.7; } n.x=clamp(n.x+n.dx*40*dt,40,state.city.w-40); n.y=clamp(n.y+n.dy*40*dt,40,state.city.h-40); }
       p.x=clamp(nx,20,state.city.w-20); p.y=clamp(ny,20,state.city.h-20); centerCamCity();
     } else {
-      const H=state.hubbly; H.neonPhase+=dt; H.lightPhase+=dt*0.8; H.waterT+=dt;
-      const gate={x:H.entrance.x-80,y:H.entrance.y-80,w:H.entrance.w+160,h:H.entrance.h+160};
+      const H=state.hubbly;
+      const gate={x:H.entrance.x-70,y:H.entrance.y-70,w:H.entrance.w+140,h:H.entrance.h+140};
       const inGrace=now()<(H.graceUntil||0); const inGate=pointIn(nx,ny,gate)||pointIn(p.x,p.y,gate); const skip=inGrace||inGate;
       if(!skip){ for(const w of H.walls){ if(aabb(nx-10,p.y-13,20,26,w.x,w.y,w.w,w.h)) nx=p.x; if(aabb(p.x-10,ny-13,20,26,w.x,w.y,w.w,w.h)) ny=p.y; } if(H.door.locked){ if(aabb(nx-10,p.y-13,20,26,H.door.x,H.door.y,H.door.w,H.door.h)) nx=p.x; if(aabb(p.x-10,ny-13,20,26,H.door.x,H.door.y,H.door.w,H.door.h)) ny=p.y; } }
       if(!H.door.locked && (pointIn(nx,ny,H.doorPassage)||pointIn(p.x,p.y,H.doorPassage))){ if(!(p.x>H.secret.room.x && p.x<H.secret.room.x+H.secret.room.w && p.y>H.secret.room.y && p.y<H.secret.room.y+H.secret.room.h)){ nx=H.secret.room.x+24; ny=H.secret.room.y+H.secret.room.h-28; } }
@@ -430,9 +439,14 @@ function startGame($){
     p.walk=(Math.abs(dx)+Math.abs(dy)>0.01)?(p.walk+dt*8):0;
   }
 
+  /* ===== Draw utils ===== */
+  function clearFull(){ ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H); }
+  function drawPanel(x,y,w,h,r,fill,alpha=1){ ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=fill; roundedRect(x,y,w,h,r); ctx.fill(); ctx.restore(); }
+
   /* ===== Draw ===== */
   function drawHouse(){
-    const b=state.house.bounds; ctx.clearRect(0,0,W,H);
+    clearFull();
+    const b=state.house.bounds;
     // pavimento con vignetta
     const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H));
     g.addColorStop(0,'rgba(255,255,255,0.02)'); g.addColorStop(1,'rgba(0,0,0,0.3)');
@@ -461,97 +475,91 @@ function startGame($){
   }
 
   function drawCity(){
-    const C=state.city, cam=state.cam; ctx.clearRect(0,0,W,H);
+    clearFull();
+    const C=state.city, cam=state.cam;
     ctx.fillStyle='#0e1726'; ctx.fillRect(0,0,W,H);
-    for(const s of C.sidewalks){ ctx.fillStyle='#152034'; roundedRect(s.x-cam.x,s.y-cam.y,s.w,s.h,8); ctx.fill(); }
-    for(const r of C.roads){ ctx.fillStyle='#1f2937'; roundedRect(r.x-cam.x,r.y-cam.y,r.w,r.h,6); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.08)'; if(r.w>r.h){ for(let x=r.x+20; x<r.x+r.w; x+=40){ ctx.fillRect(x-cam.x, r.y+r.h/2-1-cam.y, 18, 2); } } else { for(let y=r.y+20; y<r.y+r.h; y+=40){ ctx.fillRect(r.x+r.w/2-1-cam.x, y-cam.y, 2, 18); } } }
-    for(const p of C.parks){ ctx.fillStyle='#164a37'; roundedRect(p.x-cam.x,p.y-cam.y,p.w,p.h,10); ctx.fill(); }
-    for(const t of C.trees){ ctx.save(); ctx.translate(t.x-cam.x,t.y-cam.y); ctx.fillStyle='#1a6a4f'; ctx.beginPath(); ctx.arc(0,6,12,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=0.08; ctx.fillStyle='#2dd4bf'; ctx.beginPath(); ctx.arc(0,6,24,0,Math.PI*2); ctx.fill(); ctx.restore(); }
-    for(const b of C.buildings){ ctx.fillStyle='#1f2a3a'; roundedRect(b.x-cam.x,b.y-cam.y,b.w,b.h,10); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.06)'; roundedRect(b.x+8-cam.x,b.y+8-cam.y,b.w-16,10,4); ctx.fill(); }
-    for(const b of C.benches){ ctx.fillStyle='#9ca3af'; roundedRect(b.x-14-cam.x,b.y-4-cam.y,28,8,3); ctx.fill(); }
+    for(const s of C.sidewalks){ drawPanel(s.x-cam.x,s.y-cam.y,s.w,s.h,8,'#152034'); }
+    for(const r of C.roads){ drawPanel(r.x-cam.x,r.y-cam.y,r.w,r.h,6,'#1f2937'); ctx.fillStyle='rgba(255,255,255,.08)'; if(r.w>r.h){ for(let x=r.x+20; x<r.x+r.w; x+=40){ ctx.fillRect(x-cam.x, r.y+r.h/2-1-cam.y, 18, 2); } } else { for(let y=r.y+20; y<r.y+r.h; y+=40){ ctx.fillRect(r.x+r.w/2-1-cam.x, y-cam.y, 2, 18); } } }
+    for(const p of C.parks){ drawPanel(p.x-cam.x,p.y-cam.y,p.w,p.h,12,'#164a37'); for(let i=0;i<12;i++){ ctx.globalAlpha=0.15; ctx.fillStyle='#1dd1a1'; ctx.beginPath(); ctx.arc(p.x+Math.random()*p.w-cam.x, p.y+Math.random()*p.h-cam.y, 18+Math.random()*10, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha=1; } }
+    for(const b of C.buildings){ drawPanel(b.x-cam.x,b.y-cam.y,b.w,b.h,10,'#1f2a3a'); ctx.fillStyle='rgba(255,255,255,.06)'; roundedRect(b.x+8-cam.x,b.y+8-cam.y,b.w-16,10,4); ctx.fill(); }
+    for(const b of C.benches){ drawPanel(b.x-14-cam.x,b.y-4-cam.y,28,8,3,'#9ca3af'); }
     for(const l of C.lamps){ ctx.fillStyle='#cbd5e1'; ctx.fillRect(l.x-2-cam.x,l.y-16-cam.y,4,16); ctx.fillStyle='#facc15'; roundedRect(l.x-4-cam.x,l.y-22-cam.y,8,6,3); ctx.fill(); }
     if(C.hubbly){ const m=C.hubbly; ctx.fillStyle='rgba(168,85,247,.25)'; roundedRect(m.x-cam.x,m.y-cam.y,m.w,m.h,8); ctx.fill(); ctx.fillStyle='#a855f7'; ctx.font='12px ui-sans-serif'; ctx.fillText('Hubbly', m.x+8-cam.x, m.y-6-cam.y); }
     for(const n of C.npcs){ drawHuman(n.x-cam.x, n.y-cam.y, Object.assign({walk:Math.sin(performance.now()/300+n.x)*.5}, n.outfit)); }
     drawHuman(state.player.x - cam.x, state.player.y - cam.y, {skin:state.player.skin,shirt:state.player.top,pants:state.player.bottom,hair:state.player.hair,flip:state.player.flip,walk:state.player.walk});
   }
 
-  function drawHubbly(){
-    const H=state.hubbly, cam=state.cam; ctx.clearRect(0,0,W,H);
-    // garden bg
-    ctx.fillStyle='#0f1d2e'; roundedRect(H.garden.x-cam.x,H.garden.y-cam.y,H.garden.w,H.garden.h,16); ctx.fill();
-
-    // pool water with ripples
-    const t=H.waterT||0;
-    const poolX=H.pool.x-cam.x, poolY=H.pool.y-cam.y;
-    const poolGrad=ctx.createLinearGradient(poolX,poolY,poolX,poolY+H.pool.h);
-    poolGrad.addColorStop(0,'#0e7db0'); poolGrad.addColorStop(1,'#083a5a');
-    ctx.fillStyle=poolGrad; roundedRect(poolX,poolY,H.pool.w,H.pool.h,18); ctx.fill();
-    ctx.save(); ctx.beginPath(); roundedRect(poolX,poolY,H.pool.w,H.pool.h,18); ctx.clip();
-    ctx.globalAlpha=.25; ctx.lineWidth=2; ctx.strokeStyle='#bde3ff';
-    for(let i=0;i<6;i++){ ctx.beginPath(); const yy=poolY+20+i*28+Math.sin(t*1.6+i)*6; for(let x=poolX+10;x<poolX+H.pool.w-10;x+=14){ const y=yy+Math.sin((x+t*90+i*30)*0.02)*4; ctx.lineTo(x,y); } ctx.stroke(); }
+  function drawUmbrella(x,y,r){ // semplice ombrellone
+    ctx.save(); ctx.translate(x,y);
+    ctx.fillStyle='#f59e0b'; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fde68a'; for(let i=0;i<6;i++){ ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,r, i*Math.PI/3, (i+0.5)*Math.PI/3); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle='#734d0e'; ctx.fillRect(-2,0,4,14);
     ctx.restore();
+  }
+  function drawSunbed(x,y){ ctx.save(); ctx.translate(x,y); ctx.fillStyle='#93c5fd'; roundedRect(-24,-6,48,12,6); ctx.fill(); ctx.fillStyle='#64748b'; roundedRect(-18,-12,36,6,3); ctx.fill(); ctx.restore(); }
 
-    // bar
-    ctx.fillStyle='#132034'; roundedRect(H.bar.x-cam.x,H.bar.y-cam.y,H.bar.w,H.bar.h,12); ctx.fill();
-    // bottiglie stilizzate
-    for(let i=0;i<16;i++){ const bx=H.bar.x+40+i*36-cam.x, by=H.bar.y+30-cam.y; ctx.fillStyle=['#22c55e','#f59e0b','#ef4444','#3b82f6','#a78bfa'][i%5]; ctx.fillRect(bx,by,10,26); ctx.fillStyle='#94a3b8'; ctx.fillRect(bx+2,by-6,6,6); }
+  function drawHubbly(){
+    clearFull();
+    const H=state.hubbly, cam=state.cam;
 
-    // dancefloor + moving lights
-    ctx.fillStyle='#151834'; roundedRect(H.dancefloor.x-cam.x,H.dancefloor.y-cam.y,H.dancefloor.w,H.dancefloor.h,12); ctx.fill();
-    const lp=H.lightPhase||0;
-    for(let i=0;i<4;i++){
-      const x0=H.dancefloor.x-cam.x + (i*160 + (lp*180)%160);
-      const grd=ctx.createLinearGradient(x0,0,x0+120,0);
-      grd.addColorStop(0,'rgba(168,85,247,0)');
-      grd.addColorStop(0.5,'rgba(168,85,247,0.35)');
-      grd.addColorStop(1,'rgba(168,85,247,0)');
-      ctx.fillStyle=grd; ctx.fillRect(x0,H.dancefloor.y-cam.y,120,H.dancefloor.h);
+    // sfondo
+    ctx.fillStyle='#081423'; ctx.fillRect(0,0,W,H);
+
+    // garden (nessuna animazione -> niente strisce)
+    drawPanel(H.garden.x-cam.x,H.garden.y-cam.y,H.garden.w,H.garden.h,16,'#12392c');
+    // pool acqua statica
+    const px=H.pool.x-cam.x, py=H.pool.y-cam.y;
+    const poolGrad=ctx.createLinearGradient(px,py,px,py+H.pool.h);
+    poolGrad.addColorStop(0,'#1aa0d9'); poolGrad.addColorStop(1,'#0b5c88');
+    drawPanel(px,py,H.pool.w,H.pool.h,18,poolGrad);
+    // sdraio & ombrelloni
+    drawSunbed(px+30, py+H.pool.h+26); drawSunbed(px+90, py+H.pool.h+30); drawSunbed(px+150, py+H.pool.h+24);
+    drawUmbrella(px+H.pool.w-30, py-20, 16); drawUmbrella(px+H.pool.w-80, py-10, 16);
+
+    // interno bar & pista (semplici pannelli scuri)
+    drawPanel(H.bar.x-cam.x,H.bar.y-cam.y,H.bar.w,H.bar.h,12,'#0e1a2b');
+    // bottiglie
+    for(let i=0;i<10;i++){ const bx=H.bar.x+60+i*56-cam.x, by=H.bar.y+30-cam.y; ctx.fillStyle=['#22c55e','#f59e0b','#ef4444','#3b82f6','#a78bfa'][i%5]; roundedRect(bx,by,12,28,4); ctx.fill(); ctx.fillStyle='#cbd5e1'; roundedRect(bx+3,by-8,6,8,2); ctx.fill(); }
+    drawPanel(H.dancefloor.x-cam.x,H.dancefloor.y-cam.y,H.dancefloor.w,H.dancefloor.h,12,'#0d1424');
+
+    // pareti
+    ctx.fillStyle='#0b1220'; for(const w of H.walls){ roundedRect(w.x-cam.x,w.y-cam.y,w.w,w.h,6); ctx.fill(); }
+
+    // ingresso + porta segreta
+    ctx.fillStyle='rgba(59,130,246,.85)'; roundedRect(H.entrance.x-cam.x,H.entrance.y-cam.y,H.entrance.w,H.entrance.h,8); ctx.fill();
+    ctx.fillStyle= H.door.locked ? 'rgba(241,196,15,.9)' : 'rgba(34,197,94,.9)';
+    roundedRect(H.door.x-cam.x,H.door.y-cam.y,H.door.w,H.door.h,6); ctx.fill();
+
+    // stanza segreta visibile solo se aperta
+    if(H.secret.opened){ drawPanel(H.secret.room.x-cam.x,H.secret.room.y-cam.y,H.secret.room.w,H.secret.room.h,12,'#0f1b2c',0.95);
+      // forziere
+      const c=H.secret.chest; ctx.fillStyle='#b45309'; roundedRect(c.x-cam.x,c.y-cam.y,c.w,c.h,6); ctx.fill();
+      ctx.fillStyle='#fde68a'; roundedRect(c.x+c.w/2-8-cam.x,c.y+c.h/2-4-cam.y,16,8,3); ctx.fill();
     }
 
-    // entrance + walls + door
-    ctx.fillStyle='rgba(34,197,94,.35)'; roundedRect(H.entrance.x-cam.x,H.entrance.y-cam.y,H.entrance.w,H.entrance.h,10); ctx.fill();
-    ctx.fillStyle='#1b2a3d'; for(const w of H.walls){ roundedRect(w.x-cam.x,w.y-cam.y,w.w,w.h,0); ctx.fill(); }
-    ctx.fillStyle=H.door.locked?'rgba(34,197,94,.25)':'rgba(34,197,94,.55)'; roundedRect(H.door.x-cam.x,H.door.y-cam.y,H.door.w,H.door.h,6); ctx.fill();
-
-    // secret room + chest
-    if(H.secret.opened){
-      ctx.fillStyle='#0f1c2a'; roundedRect(H.secret.room.x-cam.x,H.secret.room.y-cam.y,H.secret.room.w,H.secret.room.h,12); ctx.fill();
-      const c=H.secret.chest;
-      // coperchio animato
-      const openT = Math.min(1,H.secret.chestOpen||0);
-      const lidH = 14, baseH = 24, w= c.w, x=c.x-cam.x, y=c.y-cam.y;
-      // base
-      ctx.fillStyle='#8b5e34'; roundedRect(x,y,w,baseH,6); ctx.fill();
-      // coperchio ruotato
-      ctx.save(); ctx.translate(x+w/2, y); ctx.rotate(-openT*1.05); ctx.fillStyle='#a97142'; roundedRect(-w/2,-lidH,w,lidH,6); ctx.fill(); ctx.restore();
-      // luccichii quando aperto
-      if(H.secret.chest.opened){ ctx.globalAlpha=.18; ctx.fillStyle='#fef08a'; for(let i=0;i<10;i++){ const sx=x+10+Math.random()*(w-20), sy=y-10-Math.random()*20; ctx.fillRect(sx,sy,2,2);} ctx.globalAlpha=1; }
-    }
-
-    // DJ booth
-    ctx.fillStyle='#0f172a'; roundedRect(H.dj.x-cam.x,H.dj.y-cam.y,H.dj.w,H.dj.h,8); ctx.fill();
-    ctx.fillStyle='#a855f7'; ctx.fillRect(H.dj.x+12-cam.x,H.dj.y+18-cam.y,H.dj.w-24,6);
-
-    // NPC chiave
-    for(const n of H.npcs){ drawHuman(n.x-cam.x, n.y-cam.y, Object.assign({walk:Math.sin((performance.now()+n.x)/400)*.6}, n.outfit)); }
-    // Crowd
-    for(const n of H.crowd){ drawHuman(n.x-cam.x, n.y-cam.y, Object.assign({flip:n.flip,walk:Math.sin((performance.now()/300)+n.phase)}, n.outfit)); }
-
-    // player
-    drawHuman(state.player.x-cam.x,state.player.y-cam.y,{skin:state.player.skin,shirt:state.player.top,pants:state.player.bottom,hair:state.player.hair,flip:state.player.flip,walk:state.player.walk});
+    // NPC
+    for(const n of H.npcs){ drawHuman(n.x-cam.x, n.y-cam.y, Object.assign({walk:Math.sin(performance.now()/300+n.x)*.5}, n.outfit)); }
+    for(const n of H.crowd){ drawHuman(n.x-cam.x, n.y-cam.y, Object.assign({walk:Math.sin(performance.now()/300+n.phase)*.5,flip:n.flip}, n.outfit)); }
+    drawHuman(state.player.x - cam.x, state.player.y - cam.y, {skin:state.player.skin,shirt:state.player.top,pants:state.player.bottom,hair:state.player.hair,flip:state.player.flip,walk:state.player.walk});
   }
 
   /* ===== Main loop ===== */
-  let last=0;
-  function frame(t){
-    const dt=Math.min(0.033,(t-last)/1000||0.016); last=t;
+  let lt=performance.now();
+  function loop(t){
+    const dt=Math.min(0.033,(t-lt)/1000); lt=t;
     update(dt);
     if(state.scene==='house') drawHouse();
     else if(state.scene==='city') drawCity();
     else drawHubbly();
-    requestAnimationFrame(frame);
+    requestAnimationFrame(loop);
   }
-  requestAnimationFrame(frame);
+  requestAnimationFrame(loop);
+
+  /* ===== Start in casa ===== */
+  // (tasto spazio/doppio tap per parlare)
+  window.addEventListener('keydown',e=>{ if(e.key===' '){ e.preventDefault(); interact(); } });
+  canvas.addEventListener('dblclick',e=>{ e.preventDefault(); interact(); });
+
 }
 </script>
 </body>
